@@ -73,14 +73,27 @@ import { cssColorToRgb } from "./cssColor";
 
     var localStorageKey = "graph-visited";
 
-    function getVisited() {
+    function getVisited(trackVisited) {
+      if (!trackVisited) return new Set();
       return new Set(JSON.parse(localStorage.getItem(localStorageKey) || "[]"));
     }
 
-    function addToVisited(slug) {
-      var visited = getVisited();
+    function addToVisited(slug, trackVisited) {
+      if (!trackVisited) return;
+
+      var visited = getVisited(true);
       visited.add(slug);
       localStorage.setItem(localStorageKey, JSON.stringify(Array.from(visited)));
+    }
+
+    function isVisitedTrackingEnabled() {
+      var graph = document.querySelector(".graph-container, .global-graph-container");
+
+      if (!graph) return false; // No graph available, so do not track visits.
+
+      var config = readGraphConfig(JSON.parse(graph.dataset["cfg"] || "{}"));
+
+      return config.trackVisited;
     }
 
     // Resolves CSS color values containing calc()/var() that PixiJS cannot parse:
@@ -139,7 +152,9 @@ import { cssColorToRgb } from "./cssColor";
     async function renderGraph(graph, fullSlug, renderGeneration) {
       var slug = simplifySlug(fullSlug);
       if (slug === "") slug = "index";
-      var visited = getVisited();
+
+      var config = readGraphConfig(JSON.parse(graph.dataset["cfg"] || "{}"));
+      var visited = getVisited(config.trackVisited);
       removeAllChildren(graph);
 
       if (renderGeneration !== undefined && renderGeneration !== currentRenderGeneration) {
@@ -161,7 +176,6 @@ import { cssColorToRgb } from "./cssColor";
         return function () {};
       }
 
-      var config = readGraphConfig(JSON.parse(graph.dataset["cfg"] || "{}"));
       var enableDrag = config.drag;
       var enableZoom = config.zoom;
       var depth = config.depth;
@@ -732,7 +746,6 @@ import { cssColorToRgb } from "./cssColor";
       cleanupLocal();
       var thisGeneration = ++currentRenderGeneration;
       var slug = getSlugFromUrl();
-      addToVisited(slug);
 
       function render(container) {
         renderGraph(container, slug, thisGeneration)
@@ -771,7 +784,7 @@ import { cssColorToRgb } from "./cssColor";
 
     function handleNav(e) {
       var slug = e.detail ? e.detail.url : getSlugFromUrl();
-      addToVisited(simplifySlug(slug));
+      addToVisited(simplifySlug(slug), isVisitedTrackingEnabled());
 
       renderLocal();
 

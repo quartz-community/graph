@@ -26,11 +26,13 @@ export interface D3Config {
 }
 
 export interface GraphOptions {
+  trackVisited?: boolean;
   localGraph?: Partial<D3Config>;
   globalGraph?: Partial<D3Config>;
 }
 
 const defaultOptions: GraphOptions = {
+  trackVisited: true,
   localGraph: {
     drag: true,
     zoom: true,
@@ -71,8 +73,19 @@ const globalGraphIcon = (
 
 export default ((userOpts?: Partial<GraphOptions>) => {
   const Graph: QuartzComponent = ({ displayClass, cfg }: QuartzComponentProps) => {
-    const localGraph = { ...defaultOptions.localGraph, ...userOpts?.localGraph };
-    const globalGraph = { ...defaultOptions.globalGraph, ...userOpts?.globalGraph };
+    const trackVisited = userOpts?.trackVisited ?? defaultOptions.trackVisited ?? true;
+
+    const localGraph = {
+      ...defaultOptions.localGraph,
+      ...userOpts?.localGraph,
+      trackVisited,
+    };
+
+    const globalGraph = {
+      ...defaultOptions.globalGraph,
+      ...userOpts?.globalGraph,
+      trackVisited,
+    };
 
     return (
       <div class={classNames(displayClass, "graph")}>

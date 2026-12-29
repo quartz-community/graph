@@ -27,6 +27,7 @@ plugins:
   - source: "@quartz-community/graph"
     enabled: true
     options:
+      trackVisited: true
       localGraph:
         depth: 2
         showTags: false
@@ -74,6 +75,7 @@ interface D3Config {
 // removeTags [], showTags true, focusOnHover false / true, enableRadial false / true
 
 interface GraphOptions {
+  trackVisited?: boolean; // Defaults to true
   localGraph?: Partial<D3Config>; // Local page graph config
   globalGraph?: Partial<D3Config>; // Global graph config
 }
@@ -102,6 +104,21 @@ By default, the global graph:
 - Focus on hover enabled (dims non-connected nodes)
 - Radial layout enabled
 - Click outside or press Escape to close
+
+### Visited-page tracking
+
+By default, the graph stores visited page paths in the browser's
+`localStorage` under the key `graph-visited`. This allows previously
+visited nodes to be highlighted.
+
+Set `trackVisited: false` to disable this behavior for both local and
+global graphs.
+
+When disabled, the plugin neither reads nor writes visited-page data
+in `localStorage`. Graph visualization and navigation remain available.
+
+The default is `true` for backward compatibility. Disabling tracking
+does not delete previously stored data.
 
 ## How It Works
 

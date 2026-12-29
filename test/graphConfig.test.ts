@@ -53,6 +53,7 @@ describe("the graph script's settings", () => {
       showTags: true,
       focusOnHover: true,
       enableRadial: true,
+      trackVisited: false,
     };
     expect(readGraphConfig(given)).toEqual(given);
   });
@@ -72,6 +73,7 @@ describe("the graph script's settings", () => {
       showTags: true,
       focusOnHover: false,
       enableRadial: false,
+      trackVisited: true,
     });
     expect(readGraphConfig(undefined).centerForce).toBe(0.3);
     expect(readGraphConfig({ centerForce: null, removeTags: null }).centerForce).toBe(0.3);

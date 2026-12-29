@@ -16,6 +16,7 @@ export interface GraphConfig {
   showTags: boolean;
   focusOnHover: boolean;
   enableRadial: boolean;
+  trackVisited: boolean;
 }
 
 const isNumber = (value: unknown): value is number =>
@@ -42,5 +43,6 @@ export function readGraphConfig(raw: Record<string, unknown> | null | undefined)
     showTags: boolean(config.showTags, true),
     focusOnHover: boolean(config.focusOnHover, false),
     enableRadial: boolean(config.enableRadial, false),
+    trackVisited: boolean(config.trackVisited, true),
   };
 }

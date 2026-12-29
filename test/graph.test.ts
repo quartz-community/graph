@@ -37,4 +37,21 @@ describe("Graph component", () => {
   it("attaches the graph script as is", () => {
     expect(Graph().afterDOMLoaded).toBe(script);
   });
+
+  it("passes trackVisited to both graph views", () => {
+    const disabled = configs({ trackVisited: false });
+
+    expect(disabled.local.trackVisited).toBe(false);
+    expect(disabled.global.trackVisited).toBe(false);
+
+    const enabled = configs({ trackVisited: true });
+
+    expect(enabled.local.trackVisited).toBe(true);
+    expect(enabled.global.trackVisited).toBe(true);
+
+    const defaults = configs();
+
+    expect(defaults.local.trackVisited).toBe(true);
+    expect(defaults.global.trackVisited).toBe(true);
+  });
 });
